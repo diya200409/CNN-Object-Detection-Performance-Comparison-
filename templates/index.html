@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CNN Object Detection using YOLOv5 with performance metrics and model comparison. College mini project demo.">
+    <title>CNN Object Detection</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- ═══════════ Header ═══════════ -->
+    <header id="app-header">
+        <div class="header-glow"></div>
+        <div class="header-content">
+            <div class="logo-icon">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                    <rect x="2" y="2" width="32" height="32" rx="8" stroke="url(#grad)" stroke-width="2.5"/>
+                    <circle cx="12" cy="14" r="3" fill="#00d4ff"/>
+                    <circle cx="24" cy="14" r="3" fill="#7c3aed"/>
+                    <rect x="9" y="22" width="18" height="3" rx="1.5" fill="url(#grad)"/>
+                    <defs>
+                        <linearGradient id="grad" x1="0" y1="0" x2="36" y2="36">
+                            <stop stop-color="#00d4ff"/>
+                            <stop offset="1" stop-color="#7c3aed"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <div>
+                <h1>CNN Object Detection</h1>
+                <p class="subtitle">YOLOv5 Powered • Real-Time Analysis • Performance Metrics</p>
+            </div>
+        </div>
+    </header>
+
+    <main id="app-main">
+
+        <!-- ═══════════ Upload Section ═══════════ -->
+        <section id="upload-section" class="card">
+            <h2 class="section-title">
+                <span class="icon">📷</span>
+                Upload Image
+            </h2>
+            <p class="section-desc">Select an image to perform object detection using the YOLOv5 model.</p>
+
+            <div id="drop-zone" class="drop-zone">
+                <div class="drop-zone-content">
+                    <svg class="upload-icon" width="48" height="48" viewBox="0 0 48 48" fill="none">
+                        <path d="M24 32V16M24 16L18 22M24 16L30 22" stroke="#00d4ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M8 32C8 36.4183 11.5817 40 16 40H32C36.4183 40 40 36.4183 40 32" stroke="#555" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                    <p>Drag & drop an image here</p>
+                    <span class="drop-zone-or">or</span>
+                    <label for="file-input" class="btn btn-outline" id="browse-btn">Browse Files</label>
+                    <input type="file" id="file-input" accept="image/*" hidden>
+                </div>
+            </div>
+
+            <!-- Image preview (shown after file is selected) -->
+            <div id="preview-area" class="preview-area hidden">
+                <img id="preview-image" alt="Preview of uploaded image">
+                <div class="preview-info">
+                    <span id="file-name" class="file-name"></span>
+                    <button id="clear-btn" class="btn btn-ghost" title="Remove image">✕</button>
+                </div>
+            </div>
+
+            <button id="detect-btn" class="btn btn-primary" disabled>
+                <span class="btn-icon">🔍</span>
+                Detect Objects
+            </button>
+        </section>
+
+        <!-- ═══════════ Loading Spinner ═══════════ -->
+        <div id="loading-overlay" class="loading-overlay hidden">
+            <div class="spinner-container">
+                <div class="spinner"></div>
+                <p>Running YOLOv5 Inference...</p>
+                <span class="spinner-sub">Analyzing image for objects</span>
+            </div>
+        </div>
+
+        <!-- ═══════════ Results Section ═══════════ -->
+        <section id="results-section" class="hidden">
+
+            <!-- Images: Original vs Detection -->
+            <div class="card">
+                <h2 class="section-title">
+                    <span class="icon">🖼️</span>
+                    Detection Results
+                </h2>
+                <div class="image-comparison">
+                    <div class="image-box">
+                        <h3>Original Image</h3>
+                        <img id="original-image" alt="Original uploaded image">
+                    </div>
+                    <div class="image-box">
+                        <h3>Detected Objects</h3>
+                        <img id="result-image" alt="Image with detected bounding boxes">
+                    </div>
+                </div>
+                <div class="result-summary">
+                    <div class="stat-chip">
+                        <span class="stat-label">Objects Found</span>
+                        <span class="stat-value" id="stat-count">0</span>
+                    </div>
+                    <div class="stat-chip">
+                        <span class="stat-label">Inference Time</span>
+                        <span class="stat-value" id="stat-time">0 ms</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detected Objects List -->
+            <div class="card">
+                <h2 class="section-title">
+                    <span class="icon">🏷️</span>
+                    Detected Objects
+                </h2>
+                <div id="detections-list" class="detections-list">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="card">
+                <h2 class="section-title">
+                    <span class="icon">📊</span>
+                    Performance Metrics
+                </h2>
+                <p class="section-desc">Simplified metrics computed from detection confidence scores and bounding box analysis.</p>
+                <div class="metrics-grid" id="metrics-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Model Comparison Table -->
+            <div class="card">
+                <h2 class="section-title">
+                    <span class="icon">⚔️</span>
+                    Model Comparison
+                </h2>
+                <p class="section-desc">Comparison of YOLOv5 (live results) against SSD and Faster R-CNN (reference benchmarks).</p>
+                <div class="table-wrapper">
+                    <table id="comparison-table" class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>F1 Score</th>
+                                <th>IoU</th>
+                                <th>Accuracy</th>
+                                <th>Speed (ms)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-legend">
+                    <span class="legend-item"><span class="legend-dot best"></span> Best in column</span>
+                    <span class="legend-item"><span class="legend-dot live"></span> Live computed (YOLOv5)</span>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ═══════════ Footer ═══════════ -->
+    <footer id="app-footer">
+        <p>CNN Object Detection — ANN Mini Project &copy; 2026</p>
+    </footer>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
